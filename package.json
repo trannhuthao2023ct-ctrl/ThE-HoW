@@ -1,0 +1,26 @@
+{
+  "name": "block-hunt-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-first 3D multiplayer hide-and-seek browser game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check src/database.js && node --check src/game-manager.js && node --check src/rules.js && node --check public/app.js && node --check public/game3d.js && node --check public/sw.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0 <25.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "dotenv": "18.0.10",
+    "express": "4.22.3",
+    "express-rate-limit": "8.7.5",
+    "helmet": "8.3.0",
+    "jsonwebtoken": "9.0.2",
+    "pg": "8.23.1",
+    "socket.io": "4.8.4"
+  }
+}
