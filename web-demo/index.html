@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101916"><title>THE HOW — Prototype 001</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="vignette"></div>
+<header class="topbar"><div class="brand"><span class="mark">H</span><div><b>THE HOW</b><small>WEB EXPERIMENT · 001</small></div></div><div class="topright"><span class="live-dot"></span><span id="biomeName">ĐỒNG BẰNG</span><button id="pauseBtn" aria-label="Tạm dừng">Ⅱ</button></div></header>
+<div class="crosshair">＋</div>
+<section class="hud-left"><div class="coords"><small>VỊ TRÍ</small><b id="coords">0 · 0</b></div><div class="meter"><div class="meter-label"><span>SINH LỰC</span><b>100%</b></div><div class="track"><i style="width:100%"></i></div></div><div class="meter"><div class="meter-label"><span>NĂNG LƯỢNG Ý THỨC</span><b id="energyValue">08%</b></div><div class="track cyan"><i id="energyBar" style="width:8%"></i></div></div></section>
+<div class="hint" id="hint">WASD di chuyển · Kéo màn hình để nhìn · E tương tác</div>
+<div class="toast" id="toast">Bạn đã bước vào THE HOW.</div>
+<div class="mobile-controls"><div class="stick" id="stick"><div class="stick-knob" id="stickKnob"></div></div><div class="mobile-actions"><button id="jumpBtn">NHẢY</button><button id="interactBtn">TƯƠNG TÁC</button></div></div>
+<div class="panel" id="pausePanel"><div class="panel-inner"><span class="eyebrow">A WORLD IN PROGRESS</span><h1>THE HOW</h1><p>Một thế giới đang được hình thành.</p><div class="panel-stats"><span>PROTOTYPE <b>001</b></span><span>BIOME <b id="panelBiome">PLAINS</b></span></div><button id="resumeBtn" class="primary">TIẾP TỤC KHÁM PHÁ</button><button id="biomeBtn" class="secondary">ĐỔI MÔI TRƯỜNG</button><small>WASD / Joystick · Mouse / Touch · Space / Nhảy</small></div></div>
+<footer><span>EARLY BUILD</span><span>THE HOW © 2026</span></footer>
+<script type="module" src="./game.js"></script>
+</body></html>
