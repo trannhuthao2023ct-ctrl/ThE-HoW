@@ -293,6 +293,10 @@ document.addEventListener('keydown', (event) => {
     if (started) setPaused(true);
     return;
   }
+  if (event.code === 'Space' && started && !paused && !event.repeat) {
+    event.preventDefault();
+    doJump();
+  }
   keys.add(event.code);
   if (event.code === 'KeyE' && started && !paused) inspectWorld();
 });
