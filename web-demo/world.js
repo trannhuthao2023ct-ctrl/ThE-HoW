@@ -170,7 +170,8 @@ export class VoxelWorld {
   getSurfaceY(worldX, worldZ) {
     const gx = Math.floor(worldX / BLOCK_SIZE);
     const gz = Math.floor(worldZ / BLOCK_SIZE);
-    const col = this.getColumn(gx, gz);\n    const broad = this._fbm(gx * 0.11, gz * 0.11, 211);\n    const fine = this._fbm(gx * 0.29, gz * 0.29, 239);\n    return (col.height + 1) * BLOCK_SIZE + broad * 0.13 + fine * 0.035;
+    const col = this.getColumn(gx, gz);
+    const broad = this._fbm(gx * 0.11, gz * 0.11, 211);\n    const fine = this._fbm(gx * 0.29, gz * 0.29, 239);\n    return (col.height + 1) * BLOCK_SIZE + broad * 0.13 + fine * 0.035;
   }
 
   getBiomeAt(worldX, worldZ) {
