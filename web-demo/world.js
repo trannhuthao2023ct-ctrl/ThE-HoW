@@ -14,7 +14,7 @@ const FACE_DEFS = [
   { dir: [-1, 0, 0], corners: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]] }
 ];
 
-const MATERIAL_KEYS = ['grassTop', 'grassSide', 'soil', 'sand', 'stone', 'wood', 'leaf'];
+const MATERIAL_KEYS = ['terrain', 'trunk', 'canopy'];
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -32,52 +32,19 @@ function cellKey(x, y, z) {
   return x + ',' + y + ',' + z;
 }
 
-function makePixelTexture(base, accent, seed) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 10;
-  canvas.height = 10;
-  const ctx = canvas.getContext('2d');
-  let n = seed | 0;
-  function random() {
-    n = (Math.imul(n ^ (n >>> 15), 2246822519) + 3266489917) | 0;
-    return (n >>> 0) / 4294967295;
-  }
-  for (let y = 0; y < 10; y++) {
-    for (let x = 0; x < 10; x++) {
-      ctx.fillStyle = random() > 0.72 ? accent : base;
-      ctx.fillRect(x, y, 1, 1);
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestMipmapNearestFilter;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.generateMipmaps = true;
-  return texture;
+function createMaterials() {
+  return {
+    terrain: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }),
+    trunk: new THREE.MeshStandardMaterial({ color: '#66513b', roughness: 1 }),
+    canopy: new THREE.MeshStandardMaterial({ color: '#526d48', roughness: 1, flatShading: true })
+  };
 }
 
-function createMaterials() {
-  const palettes = {
-    grassTop: ['#718b50', '#8ba65b'],
-    grassSide: ['#778b55', '#6a7850'],
-    soil: ['#725b43', '#927653'],
-    sand: ['#c8ad79', '#dfc58f'],
-    stone: ['#747a77', '#929692'],
-    wood: ['#745238', '#98704a'],
-    leaf: ['#496d45', '#648452']
-  };
-  const materials = {};
-  MATERIAL_KEYS.forEach((key, index) => {
-    const p = palettes[key];
-    materials[key] = new THREE.MeshStandardMaterial({
-      map: makePixelTexture(p[0], p[1], 20261218 + index * 97),
-      roughness: 0.96,
-      metalness: 0.0
-    });
-  });
-  return materials;
+function surfaceColor(column) {
+  if (column.biome === 'desert') return new THREE.Color('#c9b17f');
+  if (column.moisture > 0.2) return new THREE.Color('#637b50');
+  if (column.moisture < -0.2) return new THREE.Color('#87915d');
+  return new THREE.Color('#74875a');
 }
 
 /**
@@ -101,7 +68,7 @@ export class VoxelWorld {
     this.centerChunk = null;
     this.renderRadius = 2;
     this.visibleFaces = 0;
-    this.maxVerticalChunk = 1;
+    this.maxVerticalChunk = 0;
   }
 
   reset(seed) {
@@ -328,64 +295,66 @@ export class VoxelWorld {
 
   _buildChunk(cx, cy, cz) {
     const group = new THREE.Group();
-    group.name = 'VoxelChunk_' + cx + '_' + cy + '_' + cz;
-    group.position.set(cx * CHUNK_SIZE * BLOCK_SIZE, cy * CHUNK_SIZE * BLOCK_SIZE, cz * CHUNK_SIZE * BLOCK_SIZE);
+    group.name = 'THE_HOW_Landform_' + cx + '_' + cz;
+    group.position.set(cx * CHUNK_SIZE * BLOCK_SIZE, 0, cz * CHUNK_SIZE * BLOCK_SIZE);
 
-    const buckets = {};
-    MATERIAL_KEYS.forEach((key) => {
-      buckets[key] = { positions: [], normals: [], uvs: [], indices: [] };
-    });
-
-    let faceCount = 0;
-    for (let lx = 0; lx < CHUNK_SIZE; lx++) {
-      const gx = cx * CHUNK_SIZE + lx;
-      for (let lz = 0; lz < CHUNK_SIZE; lz++) {
-        const gz = cz * CHUNK_SIZE + lz;
-        for (let ly = 0; ly < CHUNK_SIZE; ly++) {
-          const gy = cy * CHUNK_SIZE + ly;
-          const type = this.getBlockAt(gx, gy, gz);
-          if (!type) continue;
-
-          for (let faceIndex = 0; faceIndex < FACE_DEFS.length; faceIndex++) {
-            const face = FACE_DEFS[faceIndex];
-            const neighbor = this.getBlockAt(gx + face.dir[0], gy + face.dir[1], gz + face.dir[2]);
-            if (neighbor !== null) continue;
-
-            const materialKey = this._faceMaterial(type, faceIndex);
-            const bucket = buckets[materialKey];
-            const start = bucket.positions.length / 3;
-            const x0 = lx * BLOCK_SIZE;
-            const y0 = ly * BLOCK_SIZE;
-            const z0 = lz * BLOCK_SIZE;
-            for (const corner of face.corners) {
-              bucket.positions.push(x0 + corner[0] * BLOCK_SIZE, y0 + corner[1] * BLOCK_SIZE, z0 + corner[2] * BLOCK_SIZE);
-              bucket.normals.push(face.dir[0], face.dir[1], face.dir[2]);
-            }
-            bucket.uvs.push(0, 0, 0, 1, 1, 1, 1, 0);
-            bucket.indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
-            faceCount++;
-          }
-        }
+    // Deterministic voxel columns are retained as world data; the visible
+    // landform is reconstructed as a faceted natural surface, not cube piles.
+    const positions = [], colors = [], indices = [];
+    const heights = [];
+    for (let x = 0; x <= CHUNK_SIZE; x++) {
+      heights[x] = [];
+      for (let z = 0; z <= CHUNK_SIZE; z++) {
+        const gx = cx * CHUNK_SIZE + x, gz = cz * CHUNK_SIZE + z;
+        const col = this.getColumn(gx, gz);
+        const broad = this._fbm(gx * 0.11, gz * 0.11, 211);
+        const fine = this._fbm(gx * 0.29, gz * 0.29, 239);
+        const y = (col.height + 1) * BLOCK_SIZE + broad * 0.13 + fine * 0.035;
+        heights[x][z] = y;
+        positions.push(x * BLOCK_SIZE, y, z * BLOCK_SIZE);
+        const c = surfaceColor(col);
+        c.multiplyScalar(0.96 + this._hash2(gx, gz, 307) * 0.08);
+        colors.push(c.r, c.g, c.b);
       }
     }
-
-    for (const key of MATERIAL_KEYS) {
-      const bucket = buckets[key];
-      if (bucket.positions.length === 0) continue;
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(bucket.positions, 3));
-      geometry.setAttribute('normal', new THREE.Float32BufferAttribute(bucket.normals, 3));
-      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(bucket.uvs, 2));
-      geometry.setIndex(bucket.indices);
-      geometry.computeBoundingSphere();
-      const mesh = new THREE.Mesh(geometry, this.materials[key]);
-      mesh.castShadow = false;
-      mesh.receiveShadow = true;
-      mesh.userData.isVoxelTerrain = true;
-      group.add(mesh);
+    for (let x = 0; x < CHUNK_SIZE; x++) for (let z = 0; z < CHUNK_SIZE; z++) {
+      const i = x * (CHUNK_SIZE + 1) + z;
+      indices.push(i, i + CHUNK_SIZE + 1, i + 1, i + CHUNK_SIZE + 1, i + CHUNK_SIZE + 2, i + 1);
     }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    group.add(new THREE.Mesh(geo, this.materials.terrain));
 
-    group.userData.faceCount = faceCount;
+    // Trees are tapered and irregular, with clustered crowns rather than cubes.
+    const minX = Math.floor(cx * CHUNK_SIZE / 12), maxX = Math.floor(((cx + 1) * CHUNK_SIZE - 1) / 12);
+    const minZ = Math.floor(cz * CHUNK_SIZE / 12), maxZ = Math.floor(((cz + 1) * CHUNK_SIZE - 1) / 12);
+    for (let ix = minX; ix <= maxX; ix++) for (let iz = minZ; iz <= maxZ; iz++) {
+      const ax = ix * 12 + Math.floor(this._hash2(ix, iz, 101) * 12);
+      const az = iz * 12 + Math.floor(this._hash2(ix, iz, 102) * 12);
+      if (Math.floor(ax / CHUNK_SIZE) !== cx || Math.floor(az / CHUNK_SIZE) !== cz) continue;
+      const col = this.getColumn(ax, az);
+      const chance = col.biome === 'forest' ? 0.58 : (col.biome === 'plains' ? 0.22 : 0.025);
+      if (col.biome === 'desert' || this._hash2(ix, iz, 103) > chance) continue;
+      const tree = new THREE.Group();
+      tree.position.set((ax - cx * CHUNK_SIZE) * BLOCK_SIZE, heights[Math.min(CHUNK_SIZE, ax - cx * CHUNK_SIZE)]?.[Math.min(CHUNK_SIZE, az - cz * CHUNK_SIZE)] ?? (col.height + 1) * BLOCK_SIZE, (az - cz * CHUNK_SIZE) * BLOCK_SIZE);
+      const h = 2.3 + this._hash2(ix, iz, 104) * 1.5;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.15, h, 6), this.materials.trunk);
+      trunk.position.y = h * 0.5;
+      tree.add(trunk);
+      for (let k = 0; k < 5; k++) {
+        const angle = k * 2.399 + this._hash2(ix, iz, 401) * 3;
+        const r = k === 0 ? 0 : 0.28 + (k % 2) * 0.2;
+        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(0.48 + (k % 3) * 0.08, 1), this.materials.canopy);
+        crown.position.set(Math.cos(angle) * r, h * 0.78 + (k % 3) * 0.2, Math.sin(angle) * r);
+        crown.scale.set(1 + (k % 2) * 0.2, 0.8 + (k % 3) * 0.12, 0.92);
+        tree.add(crown);
+      }
+      group.add(tree);
+    }
+    group.userData.faceCount = indices.length / 3;
     return group;
   }
 
