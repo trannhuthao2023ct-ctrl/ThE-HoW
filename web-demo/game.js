@@ -107,10 +107,9 @@ function updateHud() {
   const stats = voxelWorld.getStats();
   $('chunk-stats').textContent = stats.loadedChunks + ' CHUNKS · ' + stats.visibleFaces.toLocaleString('vi-VN') + ' MẶT';
   const posture = interpolatePosture(player.posture);
-  if (posture.label !== postureDisplay) {
-    postureDisplay = posture.label;
-    $('posture-label').textContent = 'TƯ THẾ · ' + postureDisplay;
-  }
+  postureDisplay = posture.label;
+  const torsoAngle = Math.round(player.torsoTurn * 60);
+  $('posture-label').textContent = 'TƯ THẾ · ' + postureDisplay + ' · THÂN ' + (torsoAngle > 0 ? '+' : '') + torsoAngle + '°';
 }
 
 function cameraHeight() {
@@ -182,7 +181,7 @@ function getBlockDescription(type) {
 
 function findBlockInView() {
   camera.getWorldDirection(lookDirection);
-  rayOrigin.copy(camera.position);
+  camera.getWorldPosition(rayOrigin);
   for (let distance = 0.35; distance <= 5.0; distance += 0.08) {
     const sample = rayOrigin.clone().addScaledVector(lookDirection, distance);
     const gx = Math.floor(sample.x / BLOCK_SIZE);
