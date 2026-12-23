@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
 
 export const BLOCK_SIZE = 0.5;
-export const MICRO_VOXEL_SIZE = 0.05;
-export const MICRO_VOXELS_PER_BLOCK = 1000;
+export const MICRO_VOXEL_SIZE = 0.25;
+export const MICRO_VOXELS_PER_BLOCK = 8;
 export const CHUNK_SIZE = 16;
 
 const FACE_DEFS = [
@@ -170,7 +170,7 @@ export class VoxelWorld {
   getSurfaceY(worldX, worldZ) {
     const gx = Math.floor(worldX / BLOCK_SIZE);
     const gz = Math.floor(worldZ / BLOCK_SIZE);
-    return (this.getColumn(gx, gz).height + 1) * BLOCK_SIZE;
+    const col = this.getColumn(gx, gz);\n    const broad = this._fbm(gx * 0.11, gz * 0.11, 211);\n    const fine = this._fbm(gx * 0.29, gz * 0.29, 239);\n    return (col.height + 1) * BLOCK_SIZE + broad * 0.13 + fine * 0.035;
   }
 
   getBiomeAt(worldX, worldZ) {
