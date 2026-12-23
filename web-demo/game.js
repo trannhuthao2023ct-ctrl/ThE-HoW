@@ -243,8 +243,8 @@ function updateMovement(dt) {
   const posture = interpolatePosture(player.posture);
   const running = keys.has('ShiftLeft') || keys.has('ShiftRight');
   const speed = posture.speed * (running && player.posture < 0.65 ? 1.45 : 1) * player.speed;
-  const dx = (Math.sin(player.yaw) * forward + Math.cos(player.yaw) * side) * speed * dt;
-  const dz = (Math.cos(player.yaw) * forward - Math.sin(player.yaw) * side) * speed * dt;
+  const dx = (-Math.sin(player.yaw) * forward + Math.cos(player.yaw) * side) * speed * dt;
+  const dz = (-Math.cos(player.yaw) * forward - Math.sin(player.yaw) * side) * speed * dt;
   player.x += dx;
   player.z += dz;
 
