@@ -1,6 +1,6 @@
 # THE HOW — World Foundation 002
 
-This is a **browser-based engineering preview** of the first THE HOW world-foundation milestone. The main project remains the Godot 4 project in `THE-HOW-GODOT`; this browser build does not replace it and is not a Godot HTML export.
+This is a **browser-based visual and engineering preview** of THE HOW's world foundation, using an original natural-landform presentation rather than copying another voxel game's visual style. The main project remains the Godot 4 project in `THE-HOW-GODOT`; this browser build does not replace it and is not a Godot HTML export.
 
 ## What this slice demonstrates
 
