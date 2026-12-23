@@ -322,7 +322,7 @@ export class VoxelWorld {
     }
     for (let x = 0; x < CHUNK_SIZE; x++) for (let z = 0; z < CHUNK_SIZE; z++) {
       const i = x * (CHUNK_SIZE + 1) + z;
-      indices.push(i, i + CHUNK_SIZE + 1, i + 1, i + CHUNK_SIZE + 1, i + CHUNK_SIZE + 2, i + 1);
+      indices.push(i, i + 1, i + CHUNK_SIZE + 1, i + CHUNK_SIZE + 1, i + 1, i + CHUNK_SIZE + 2);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
