@@ -105,7 +105,7 @@ function updateHud() {
   $('coordinates').textContent = 'X ' + player.x.toFixed(1) + ' · Z ' + player.z.toFixed(1);
   $('seed-label').textContent = String(voxelWorld.seed);
   const stats = voxelWorld.getStats();
-  $('chunk-stats').textContent = stats.loadedChunks + ' CHUNKS · ' + stats.visibleFaces.toLocaleString('vi-VN') + ' MẶT';
+  $('chunk-stats').textContent = stats.loadedChunks + ' CHUNKS · ' + stats.visibleFaces.toLocaleString('vi-VN') + ' MẶT' + (stats.queuedChunks > 0 ? ' · ĐANG TẢI ' + stats.queuedChunks : ' · SẴN SÀNG');
   const posture = interpolatePosture(player.posture);
   postureDisplay = posture.label;
   const torsoAngle = Math.round(player.torsoTurn * 60);
@@ -404,9 +404,9 @@ $('start-button').addEventListener('click', () => {
 });
 $('generate-button').addEventListener('click', () => {
   resetWorld($('seed-input').value);
-  started = false;
-  paused = true;
-  $('pause-panel').classList.remove('hidden');
+  started = true;
+  setPaused(false);
+  showToast('Thế giới đã được tạo. Đang tải các vùng xung quanh...');
 });
 $('pause-button').addEventListener('click', () => {
   if (started) setPaused(true);
@@ -426,7 +426,7 @@ function animate(now) {
 
   if (!paused && started) {
     updateMovement(dt);
-    voxelWorld.processQueue(2);
+    voxelWorld.processQueue(matchMedia('(pointer:coarse)').matches ? 1 : 2);
     updateHud();
   } else if (!paused) {
     voxelWorld.processQueue(2);
