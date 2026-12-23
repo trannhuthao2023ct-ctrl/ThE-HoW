@@ -1,20 +1,108 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101916"><title>THE HOW — Prototype 001</title>
-<link rel="stylesheet" href="./style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#111714">
+  <title>THE HOW — World Foundation 002</title>
+  <meta name="description" content="THE HOW — bản thử nghiệm nền móng thế giới voxel tự nhiên.">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div id="game"></div>
-<div id="vignette"></div>
-<header class="topbar"><div class="brand"><span class="mark">H</span><div><b>THE HOW</b><small>WEB EXPERIMENT · 001</small></div></div><div class="topright"><span class="live-dot"></span><span id="biomeName">ĐỒNG BẰNG</span><button id="pauseBtn" aria-label="Tạm dừng">Ⅱ</button></div></header>
-<div class="crosshair">＋</div>
-<section class="hud-left"><div class="coords"><small>VỊ TRÍ</small><b id="coords">0 · 0</b></div><div class="meter"><div class="meter-label"><span>SINH LỰC</span><b>100%</b></div><div class="track"><i style="width:100%"></i></div></div><div class="meter"><div class="meter-label"><span>NĂNG LƯỢNG Ý THỨC</span><b id="energyValue">08%</b></div><div class="track cyan"><i id="energyBar" style="width:8%"></i></div></div></section>
-<div class="hint" id="hint">WASD di chuyển · Kéo màn hình để nhìn · E tương tác</div>
-<div class="toast" id="toast">Bạn đã bước vào THE HOW.</div>
-<div class="mobile-controls"><div class="stick" id="stick"><div class="stick-knob" id="stickKnob"></div></div><div class="mobile-actions"><button id="jumpBtn">NHẢY</button><button id="interactBtn">TƯƠNG TÁC</button></div></div>
-<div class="panel" id="pausePanel"><div class="panel-inner"><span class="eyebrow">A WORLD IN PROGRESS</span><h1>THE HOW</h1><p>Một thế giới đang được hình thành.</p><div class="panel-stats"><span>PROTOTYPE <b>001</b></span><span>BIOME <b id="panelBiome">PLAINS</b></span></div><button id="resumeBtn" class="primary">TIẾP TỤC KHÁM PHÁ</button><button id="biomeBtn" class="secondary">ĐỔI MÔI TRƯỜNG</button><small>WASD / Joystick · Mouse / Touch · Space / Nhảy</small></div></div>
-<footer><span>EARLY BUILD</span><span>THE HOW © 2026</span></footer>
-<script type="module" src="./game.js"></script>
-</body></html>
+  <main id="game-shell">
+    <div id="game" aria-label="Thế giới 3D THE HOW"></div>
+    <div id="look-zone" aria-hidden="true"></div>
+    <div id="vignette"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">H</span>
+        <span class="brand-copy"><strong>THE HOW</strong><small>WORLD FOUNDATION · 002</small></span>
+      </div>
+      <div class="top-actions">
+        <div class="world-status"><i></i><span id="biome-name">ĐỒNG BẰNG</span></div>
+        <button id="inspect-button" class="icon-button" aria-label="Quan sát khối">⌕</button>
+        <button id="pause-button" class="icon-button" aria-label="Tạm dừng">Ⅱ</button>
+      </div>
+    </header>
+
+    <div class="reticle" aria-hidden="true"><span></span><i></i></div>
+
+    <section class="hud">
+      <div class="hud-block">
+        <small>TỌA ĐỘ THẾ GIỚI</small>
+        <strong id="coordinates">X 0.0 · Z 0.0</strong>
+      </div>
+      <div class="hud-block">
+        <small>SEED</small>
+        <strong id="seed-label">20261218</strong>
+      </div>
+      <div class="hud-block hud-stats">
+        <small>VÙNG ĐANG TẢI</small>
+        <strong id="chunk-stats">0 CHUNKS · 0 MẶT</strong>
+      </div>
+    </section>
+
+    <div id="interaction-hint" class="interaction-hint">E · QUAN SÁT VẬT LIỆU</div>
+    <div id="toast" class="toast" role="status"></div>
+
+    <section id="inspect-panel" class="inspect-panel hidden" aria-live="polite">
+      <button id="close-inspect" class="close-button" aria-label="Đóng">×</button>
+      <small class="eyebrow">QUAN SÁT THẾ GIỚI</small>
+      <h2 id="inspect-title">Đất</h2>
+      <p id="inspect-description">Một phần của địa hình tự nhiên.</p>
+      <div class="inspect-grid">
+        <span>Khối chuẩn <b>0,5 m</b></span>
+        <span>Voxel chi tiết <b>0,05 m</b></span>
+        <span>Chi tiết mỗi khối <b>10 × 10 × 10</b></span>
+        <span>Trạng thái <b id="inspect-state">Nguyên khối</b></span>
+      </div>
+      <p class="inspect-note">Quan sát chỉ đọc dữ liệu. Đào phá và mô phỏng vật liệu chưa được bật trong lát cắt này.</p>
+    </section>
+
+    <section id="pause-panel" class="pause-panel">
+      <div class="pause-card">
+        <div class="eyebrow">BẢN THỬ NGHIỆM NỀN MÓNG</div>
+        <h1>THE HOW</h1>
+        <p class="intro">Một thế giới tự nhiên được tạo từ vật liệu, địa hình và những quy luật liên kết.</p>
+        <div class="status-line"><span>GIAI ĐOẠN</span><b>01 — THẾ GIỚI & VOXEL</b></div>
+        <div class="status-line"><span>ENGINE CHÍNH</span><b>GODOT 4 · BẢN WEB ĐỐI CHIẾU</b></div>
+        <label class="seed-label" for="seed-input">SEED THẾ GIỚI</label>
+        <div class="seed-row">
+          <input id="seed-input" inputmode="numeric" maxlength="12" value="20261218" aria-label="Seed thế giới">
+          <button id="generate-button" class="secondary-button">TẠO THẾ GIỚI</button>
+        </div>
+        <button id="start-button" class="primary-button">VÀO THẾ GIỚI</button>
+        <div class="control-summary">
+          <span>PC · WASD di chuyển · Chuột nhìn · Space nhảy · E quan sát · C đổi tư thế</span>
+          <span>ĐIỆN THOẠI · Cần trái di chuyển · Kéo vùng phải để nhìn · Cần tư thế ở góc phải</span>
+        </div>
+        <div class="scope-warning">Đây là lát cắt kỹ thuật có giới hạn; không phải toàn bộ game. Nước, vật lý vật liệu, đào phá, sinh vật, NPC, dungeon và GoW chưa được triển khai.</div>
+      </div>
+    </section>
+
+    <div class="mobile-controls" aria-label="Điều khiển cảm ứng">
+      <div id="move-stick" class="move-stick" aria-label="Di chuyển">
+        <div id="move-knob" class="move-knob"></div>
+      </div>
+
+      <div class="posture-control" aria-label="Điều khiển tư thế">
+        <button class="posture-direction up" data-posture="up" aria-label="Cúi xuống, bò, nằm sấp">↑</button>
+        <button class="posture-direction left" data-posture="left" aria-label="Xoay thân trái">←</button>
+        <button id="jump-hold" class="jump-hold" aria-label="Nhấn giữ để nhảy"><span>NHẢY</span></button>
+        <button class="posture-direction right" data-posture="right" aria-label="Xoay thân phải">→</button>
+        <button class="posture-direction down" data-posture="down" aria-label="Ngả sau, ngồi, nằm ngửa">↓</button>
+      </div>
+      <button id="mobile-inspect" class="mobile-inspect">QUAN SÁT</button>
+    </div>
+
+    <div id="posture-label" class="posture-label">TƯ THẾ · ĐỨNG</div>
+
+    <footer class="footer">
+      <span>PROTOTYPE 002 · WORLD FOUNDATION</span>
+      <span>THE HOW</span>
+    </footer>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
