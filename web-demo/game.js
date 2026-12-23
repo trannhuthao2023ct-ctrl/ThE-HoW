@@ -1,31 +1,450 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
-const mount=document.querySelector('#game'),scene=new THREE.Scene();let biome='plains',paused=true,energy=8,toastTimer;
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,700);camera.position.set(0,2,8);
-scene.add(new THREE.HemisphereLight(0xc9e5ee,0x625b42,2.0));const sun=new THREE.DirectionalLight(0xffe5bd,2.5);sun.position.set(-35,65,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const world=new THREE.Group();scene.add(world);const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const mats={grass:mat('#71875a'),dirt:mat('#6c5940'),sand:mat('#c3a36e'),stone:mat('#777d78'),dark:mat('#39443d'),wood:mat('#69533a'),leaf:mat('#405e43'),white:mat('#e8eee8'),cyan:mat('#69d8d0',.35)};
-const keys={};let yaw=0,pitch=0,velY=0,onGround=true;const player={x:0,z:8,speed:5};let joy={x:0,y:0};let lookTouch=null;
-function terrainHeight(x,z){return Math.sin(x*.075)*.48+Math.cos(z*.09)*.32+Math.sin((x+z)*.035)*.5}
-function clearWorld(){while(world.children.length){const o=world.children.pop();o.geometry?.dispose();}}
-function addBox(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;world.add(o);return o}
-function buildWorld(){clearWorld();const groundMat=biome==='desert'?mats.sand:mats.grass;const geo=new THREE.PlaneGeometry(220,220,90,90);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,terrainHeight(x,z)*(biome==='desert'?.7:1));}geo.computeVertexNormals();const ground=new THREE.Mesh(geo,groundMat);ground.receiveShadow=true;world.add(ground);
-for(let i=0;i<95;i++){const x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;if(Math.hypot(x,z)<9)continue;const y=terrainHeight(x,z);if(biome==='plains'&&Math.random()>.34){addBox(x,y+.6,z,.35,1.2,.35,mats.wood);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,1),mats.leaf);crown.position.set(x,y+2,z);crown.scale.y=1.15;crown.castShadow=true;world.add(crown);}else{const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.8,0),mats.stone);rock.position.set(x,y+.3,z);rock.scale.y=.65;rock.castShadow=true;world.add(rock);}}
-for(let i=0;i<34;i++){const x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;if(Math.hypot(x,z)<13)continue;const h=.25+Math.random()*.7;addBox(x,terrainHeight(x,z)+h/2,z,.12,h,.12,biome==='desert'?mats.dirt:mats.leaf);}
-makeRuin();makePillar();scene.background=new THREE.Color(biome==='desert'?'#d5b98b':'#9eb9b1');scene.fog=new THREE.Fog(scene.background,55,190);document.querySelector('#biomeName').textContent=biome==='desert'?'SA MẠC':'ĐỒNG BẰNG';document.querySelector('#panelBiome').textContent=biome.toUpperCase();}
-function makeRuin(){const x=-12,z=-18,y=terrainHeight(x,z);for(let i=0;i<4;i++){addBox(x-3+i*2,y+1,z,1.2,2,1.1,mats.stone);addBox(x-3+i*2,y+2.1,z,.2,.2,1.2,mats.dark);}addBox(x,y+2.7,z,8,.35,1.3,mats.stone);addBox(x,y+.35,z-1,7,.7,5,mats.dark);}
-function makePillar(){const x=10,z=-17,y=terrainHeight(x,z);addBox(x,y+1.7,z,1.1,3.4,1.1,mats.dark);addBox(x,y+3.6,z,.22,.22,.22,mats.cyan);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.075,8,48),mats.cyan);ring.position.set(x,y+2.5,z);ring.rotation.x=Math.PI/2;world.add(ring);const light=new THREE.PointLight(0x6de5d7,5,12);light.position.set(x,y+3.5,z);world.add(light);}
-buildWorld();
-function showToast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
-function setPaused(v){paused=v;document.querySelector('#pausePanel').classList.toggle('hidden',!v);if(v&&document.pointerLockElement)document.exitPointerLock();}
-document.querySelector('#resumeBtn').onclick=()=>{setPaused(false);if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();showToast('Hãy khám phá thế giới.');};
-document.querySelector('#pauseBtn').onclick=()=>setPaused(true);
-document.querySelector('#biomeBtn').onclick=()=>{biome=biome==='plains'?'desert':'plains';buildWorld();showToast('Môi trường đã thay đổi: '+(biome==='plains'?'Đồng bằng':'Sa mạc'));};
-function interact(){energy=Math.min(100,energy+12);document.querySelector('#energyValue').textContent=String(energy).padStart(2,'0')+'%';document.querySelector('#energyBar').style.width=energy+'%';showToast('Bạn cảm nhận được năng lượng ý thức gần tàn tích. +12%');}
-document.querySelector('#interactBtn').onclick=interact;addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape')setPaused(true);if(e.code==='KeyE'&&!paused)interact();if(e.code==='Space'&&!paused&&onGround){velY=6.5;onGround=false;}});addEventListener('keyup',e=>keys[e.code]=false);
-renderer.domElement.addEventListener('click',()=>{if(!paused&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();});document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!paused){yaw-=e.movementX*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch-e.movementY*.002));}});
-renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1)lookTouch={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(lookTouch&&e.touches.length===1&&!paused){const t=e.touches[0];yaw-=(t.clientX-lookTouch.x)*.006;pitch=Math.max(-1.2,Math.min(1.2,pitch-(t.clientY-lookTouch.y)*.004));lookTouch={x:t.clientX,y:t.clientY};}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lookTouch=null);
-const stick=document.querySelector('#stick'),knob=document.querySelector('#stickKnob');stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);moveStick(e);});stick.addEventListener('pointermove',e=>{if(e.buttons)moveStick(e);});function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.min(35,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*d/35;joy.y=Math.sin(a)*d/35;knob.style.transform=`translate(${joy.x*35}px,${joy.y*35}px)`;}function resetStick(){joy={x:0,y:0};knob.style.transform='translate(0,0)';}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);document.querySelector('#jumpBtn').onclick=()=>{if(onGround){velY=6.5;onGround=false;}};
-let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(!paused){const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;const speed=keys.ShiftLeft?8:player.speed;const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt,dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;player.x+=dx;player.z+=dz;const floor=terrainHeight(player.x,player.z)+1.72;velY-=15*dt;camera.position.x=player.x;camera.position.z=player.z;camera.position.y+=velY*dt;if(camera.position.y<floor){camera.position.y=floor;velY=0;onGround=true;}camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;document.querySelector('#coords').textContent=Math.round(player.x)+' · '+Math.round(player.z);}renderer.render(scene,camera);}requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-showToast('Chạm Tiếp tục để bắt đầu khám phá.');
+import { VoxelWorld, BLOCK_SIZE, MICRO_VOXEL_SIZE, MICRO_VOXELS_PER_BLOCK } from './world.js';
+
+const $ = (id) => document.getElementById(id);
+const mount = $('game');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#aebdb0');
+scene.fog = new THREE.Fog('#aebdb0', 48, 118);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.45));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = false;
+mount.appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(76, window.innerWidth / window.innerHeight, 0.05, 180);
+const player = {
+  x: 0, y: 0, z: 0,
+  yaw: 0, pitch: 0,
+  verticalVelocity: 0,
+  onGround: true,
+  speed: 3.4,
+  posture: 0,
+  torsoTurn: 0
+};
+const cameraPivot = new THREE.Group();
+scene.add(cameraPivot);
+cameraPivot.add(camera);
+camera.position.set(0, 0, 0);
+
+scene.add(new THREE.HemisphereLight(0xe3ecdf, 0x6d604b, 1.75));
+const sun = new THREE.DirectionalLight(0xffedcf, 2.05);
+sun.position.set(-32, 58, 22);
+scene.add(sun);
+
+const voxelWorld = new VoxelWorld(scene, 20261218);
+const rayDirection = new THREE.Vector3();
+const rayOrigin = new THREE.Vector3();
+const lookDirection = new THREE.Vector3();
+const keys = new Set();
+const joystick = { x: 0, y: 0 };
+let lookPointer = null;
+let pointerLocked = false;
+let started = false;
+let paused = true;
+let jumpHeld = false;
+let postureInput = { x: 0, y: 0 };
+let postureDisplay = 'ĐỨNG';
+let toastTimeout = 0;
+let lastTime = performance.now();
+let lastInspectAt = 0;
+
+const POSTURE_POINTS = [
+  { value: -2, label: 'NẰM NGỬA', eye: 0.32, speed: 0.35 },
+  { value: -1, label: 'NGỒI', eye: 0.78, speed: 0.65 },
+  { value: 0, label: 'ĐỨNG', eye: 1.62, speed: 1.0 },
+  { value: 0.6, label: 'KHOM', eye: 1.22, speed: 0.72 },
+  { value: 1.3, label: 'QUỲ', eye: 0.79, speed: 0.48 },
+  { value: 2, label: 'NẰM SẤP', eye: 0.34, speed: 0.24 }
+];
+
+function showToast(message) {
+  const element = $('toast');
+  element.textContent = message;
+  element.classList.add('show');
+  window.clearTimeout(toastTimeout);
+  toastTimeout = window.setTimeout(() => element.classList.remove('show'), 2300);
+}
+
+function interpolatePosture(value) {
+  for (let i = 0; i < POSTURE_POINTS.length - 1; i++) {
+    const a = POSTURE_POINTS[i];
+    const b = POSTURE_POINTS[i + 1];
+    if (value >= a.value && value <= b.value) {
+      const t = (value - a.value) / (b.value - a.value);
+      return {
+        eye: THREE.MathUtils.lerp(a.eye, b.eye, t),
+        speed: THREE.MathUtils.lerp(a.speed, b.speed, t),
+        label: t < 0.5 ? a.label : b.label
+      };
+    }
+  }
+  const point = value < POSTURE_POINTS[0].value ? POSTURE_POINTS[0] : POSTURE_POINTS[POSTURE_POINTS.length - 1];
+  return { eye: point.eye, speed: point.speed, label: point.label };
+}
+
+function getBiomeTitle(biome) {
+  return ({ plains: 'ĐỒNG BẰNG', forest: 'RỪNG', desert: 'SA MẠC' })[biome] || biome.toUpperCase();
+}
+
+function updateWorldAppearance() {
+  const biome = voxelWorld.getBiomeAt(player.x, player.z);
+  const palette = {
+    plains: { sky: '#aebdb0', fog: '#aebdb0' },
+    forest: { sky: '#91a89a', fog: '#91a89a' },
+    desert: { sky: '#d4c09a', fog: '#d4c09a' }
+  }[biome];
+  scene.background.set(palette.sky);
+  scene.fog.color.set(palette.fog);
+  $('biome-name').textContent = getBiomeTitle(biome);
+}
+
+function updateHud() {
+  $('coordinates').textContent = 'X ' + player.x.toFixed(1) + ' · Z ' + player.z.toFixed(1);
+  $('seed-label').textContent = String(voxelWorld.seed);
+  const stats = voxelWorld.getStats();
+  $('chunk-stats').textContent = stats.loadedChunks + ' CHUNKS · ' + stats.visibleFaces.toLocaleString('vi-VN') + ' MẶT';
+  const posture = interpolatePosture(player.posture);
+  if (posture.label !== postureDisplay) {
+    postureDisplay = posture.label;
+    $('posture-label').textContent = 'TƯ THẾ · ' + postureDisplay;
+  }
+}
+
+function cameraHeight() {
+  return interpolatePosture(player.posture).eye;
+}
+
+function canJump() {
+  return player.posture < 0.92;
+}
+
+function doJump() {
+  if (player.onGround && canJump()) {
+    player.verticalVelocity = 5.1;
+    player.onGround = false;
+  }
+}
+
+function setCameraRotation() {
+  cameraPivot.position.set(player.x, player.y, player.z);
+  cameraPivot.rotation.order = 'YXZ';
+  cameraPivot.rotation.y = player.yaw;
+  cameraPivot.rotation.x = player.pitch;
+  camera.position.set(0, cameraHeight(), 0);
+  camera.rotation.set(0, 0, 0);
+}
+
+function resetWorld(seedValue) {
+  let seed = Number.parseInt(String(seedValue).trim(), 10);
+  if (!Number.isFinite(seed)) seed = 20261218;
+  seed = Math.abs(seed) % 2147483647;
+  if (seed === 0) seed = 1;
+
+  voxelWorld.reset(seed);
+  player.x = 0;
+  player.z = 0;
+  player.verticalVelocity = 0;
+  player.posture = 0;
+  player.yaw = 0;
+  player.pitch = 0;
+  player.y = voxelWorld.getSurfaceY(0, 0);
+  player.onGround = true;
+  voxelWorld.requestAround(player.x, player.z);
+  updateWorldAppearance();
+  updateHud();
+  $('seed-input').value = String(seed);
+  showToast('Đã tạo thế giới từ seed ' + seed + '.');
+}
+
+function setPaused(value) {
+  paused = value;
+  $('pause-panel').classList.toggle('hidden', !value);
+  if (value && document.pointerLockElement) document.exitPointerLock();
+  if (!value && matchMedia('(pointer:fine)').matches) {
+    renderer.domElement.requestPointerLock?.();
+  }
+}
+
+function getBlockDescription(type) {
+  const details = {
+    grass: ['Lớp mặt đất', 'Lớp bề mặt của địa hình đồng bằng hoặc rừng.'],
+    soil: ['Đất', 'Lớp đất nằm dưới bề mặt. Độ ẩm và trạng thái cơ học chưa mô phỏng ở lát cắt này.'],
+    sand: ['Cát', 'Vật liệu hạt rời dùng cho vùng sa mạc thử nghiệm. Mô phỏng hạt và độ ổn định chưa bật.'],
+    stone: ['Đá', 'Lớp vật liệu địa chất nằm sâu hơn trong địa hình thử nghiệm.'],
+    wood: ['Gỗ', 'Khối thân cây hiển thị trong cảnh thử nghiệm; hình học cây chưa phải hệ thực vật chính thức.'],
+    leaf: ['Lá', 'Khối tán lá hiển thị trong cảnh thử nghiệm; chưa có sinh trưởng hoặc sinh thái.']
+  };
+  return details[type] || ['Chưa xác định', 'Chưa có mô tả cho vật liệu này.'];
+}
+
+function findBlockInView() {
+  camera.getWorldDirection(lookDirection);
+  rayOrigin.copy(camera.position);
+  for (let distance = 0.35; distance <= 5.0; distance += 0.08) {
+    const sample = rayOrigin.clone().addScaledVector(lookDirection, distance);
+    const gx = Math.floor(sample.x / BLOCK_SIZE);
+    const gy = Math.floor(sample.y / BLOCK_SIZE);
+    const gz = Math.floor(sample.z / BLOCK_SIZE);
+    const type = voxelWorld.getBlockAt(gx, gy, gz);
+    if (type) return { type, distance, gx, gy, gz };
+  }
+  return null;
+}
+
+function inspectWorld() {
+  const hit = findBlockInView();
+  if (!hit) {
+    showToast('Chưa có khối vật liệu trong tầm quan sát.');
+    return;
+  }
+  const detail = getBlockDescription(hit.type);
+  $('inspect-title').textContent = detail[0];
+  $('inspect-description').textContent = detail[1];
+  $('inspect-state').textContent = 'Nguyên khối';
+  $('inspect-panel').classList.remove('hidden');
+  showToast('Đang quan sát vật liệu ở khoảng cách ' + hit.distance.toFixed(1) + ' m.');
+  lastInspectAt = performance.now();
+}
+
+function applyPostureControl(dt) {
+  const rate = 1.4;
+  if (postureInput.y < -0.2) player.posture = Math.min(2, player.posture + rate * dt);
+  if (postureInput.y > 0.2) player.posture = Math.max(-2, player.posture - rate * dt);
+
+  if (Math.abs(postureInput.x) > 0.2) {
+    player.torsoTurn = THREE.MathUtils.clamp(player.torsoTurn + postureInput.x * dt * 1.2, -1, 1);
+  } else {
+    player.torsoTurn = THREE.MathUtils.damp(player.torsoTurn, 0, 2.8, dt);
+  }
+}
+
+function desktopPosture() {
+  if (keys.has('KeyC')) {
+    keys.delete('KeyC');
+    player.posture = player.posture < 0.5 ? 1.0 : 0;
+  }
+  if (keys.has('KeyV')) {
+    keys.delete('KeyV');
+    player.posture = player.posture > -0.5 ? -1.0 : 0;
+  }
+}
+
+function updateMovement(dt) {
+  applyPostureControl(dt);
+  desktopPosture();
+
+  let forward = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joystick.y;
+  let side = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joystick.x;
+  const magnitude = Math.hypot(forward, side);
+  if (magnitude > 1) { forward /= magnitude; side /= magnitude; }
+
+  const posture = interpolatePosture(player.posture);
+  const running = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  const speed = posture.speed * (running && player.posture < 0.65 ? 1.45 : 1) * player.speed;
+  const dx = (Math.sin(player.yaw) * forward + Math.cos(player.yaw) * side) * speed * dt;
+  const dz = (Math.cos(player.yaw) * forward - Math.sin(player.yaw) * side) * speed * dt;
+  player.x += dx;
+  player.z += dz;
+
+  const ground = voxelWorld.getSurfaceY(player.x, player.z);
+  player.verticalVelocity -= 14.5 * dt;
+  player.y += player.verticalVelocity * dt;
+
+  if (player.y <= ground) {
+    player.y = ground;
+    player.verticalVelocity = 0;
+    player.onGround = true;
+  } else {
+    player.onGround = false;
+  }
+
+  if (jumpHeld && player.onGround) doJump();
+
+  voxelWorld.requestAround(player.x, player.z);
+  setCameraRotation();
+  updateWorldAppearance();
+}
+
+function handleLook(dx, dy, sensitivity) {
+  player.yaw -= dx * sensitivity;
+  player.pitch = THREE.MathUtils.clamp(player.pitch - dy * sensitivity, -1.34, 1.34);
+}
+
+function onPointerLockChange() {
+  pointerLocked = document.pointerLockElement === renderer.domElement;
+}
+document.addEventListener('pointerlockchange', onPointerLockChange);
+
+renderer.domElement.addEventListener('click', () => {
+  if (started && !paused && matchMedia('(pointer:fine)').matches && !pointerLocked) {
+    renderer.domElement.requestPointerLock?.();
+  }
+});
+
+document.addEventListener('mousemove', (event) => {
+  if (pointerLocked && !paused) handleLook(event.movementX, event.movementY, 0.0021);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.code === 'Escape') {
+    if (started) setPaused(true);
+    return;
+  }
+  keys.add(event.code);
+  if (event.code === 'KeyE' && started && !paused) inspectWorld();
+});
+document.addEventListener('keyup', (event) => keys.delete(event.code));
+
+const moveStick = $('move-stick');
+const moveKnob = $('move-knob');
+let movePointer = null;
+
+function updateStick(event) {
+  const rect = moveStick.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const dx = event.clientX - centerX;
+  const dy = event.clientY - centerY;
+  const length = Math.hypot(dx, dy);
+  const radius = rect.width * 0.30;
+  const ratio = Math.min(1, radius / Math.max(1, length));
+  joystick.x = dx * ratio / radius;
+  joystick.y = dy * ratio / radius;
+  moveKnob.style.transform = 'translate(' + (joystick.x * radius) + 'px,' + (joystick.y * radius) + 'px)';
+}
+
+moveStick.addEventListener('pointerdown', (event) => {
+  event.preventDefault();
+  movePointer = event.pointerId;
+  moveStick.setPointerCapture(event.pointerId);
+  updateStick(event);
+});
+moveStick.addEventListener('pointermove', (event) => {
+  if (event.pointerId === movePointer) updateStick(event);
+});
+function resetStick(event) {
+  if (event && event.pointerId !== movePointer) return;
+  movePointer = null;
+  joystick.x = 0;
+  joystick.y = 0;
+  moveKnob.style.transform = 'translate(0,0)';
+}
+moveStick.addEventListener('pointerup', resetStick);
+moveStick.addEventListener('pointercancel', resetStick);
+
+const lookZone = $('look-zone');
+lookZone.addEventListener('pointerdown', (event) => {
+  if (!started || paused) return;
+  if (event.pointerType === 'mouse') return;
+  lookPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  lookZone.setPointerCapture(event.pointerId);
+});
+lookZone.addEventListener('pointermove', (event) => {
+  if (!lookPointer || event.pointerId !== lookPointer.id) return;
+  const dx = event.clientX - lookPointer.x;
+  const dy = event.clientY - lookPointer.y;
+  handleLook(dx, dy, 0.0048);
+  lookPointer.x = event.clientX;
+  lookPointer.y = event.clientY;
+});
+function endLook(event) {
+  if (lookPointer && (!event || event.pointerId === lookPointer.id)) lookPointer = null;
+}
+lookZone.addEventListener('pointerup', endLook);
+lookZone.addEventListener('pointercancel', endLook);
+
+document.querySelectorAll('.posture-direction').forEach((button) => {
+  const direction = button.dataset.posture;
+  const start = (event) => {
+    event.preventDefault();
+    button.classList.add('active');
+    if (direction === 'up') postureInput.y = -1;
+    if (direction === 'down') postureInput.y = 1;
+    if (direction === 'left') postureInput.x = -1;
+    if (direction === 'right') postureInput.x = 1;
+  };
+  const stop = () => {
+    button.classList.remove('active');
+    if (direction === 'up' || direction === 'down') postureInput.y = 0;
+    if (direction === 'left' || direction === 'right') postureInput.x = 0;
+  };
+  button.addEventListener('pointerdown', start);
+  button.addEventListener('pointerup', stop);
+  button.addEventListener('pointerleave', stop);
+  button.addEventListener('pointercancel', stop);
+});
+
+const jumpButton = $('jump-hold');
+jumpButton.addEventListener('pointerdown', (event) => {
+  event.preventDefault();
+  jumpHeld = true;
+  jumpButton.classList.add('active');
+  if (!canJump()) showToast('Tư thế hiện tại không thể nhảy.');
+});
+function stopJump() {
+  jumpHeld = false;
+  jumpButton.classList.remove('active');
+}
+jumpButton.addEventListener('pointerup', stopJump);
+jumpButton.addEventListener('pointerleave', stopJump);
+jumpButton.addEventListener('pointercancel', stopJump);
+
+$('start-button').addEventListener('click', () => {
+  if (!started) {
+    resetWorld($('seed-input').value);
+    started = true;
+  }
+  setPaused(false);
+});
+$('generate-button').addEventListener('click', () => {
+  resetWorld($('seed-input').value);
+  started = false;
+  paused = true;
+  $('pause-panel').classList.remove('hidden');
+});
+$('pause-button').addEventListener('click', () => {
+  if (started) setPaused(true);
+});
+$('inspect-button').addEventListener('click', () => {
+  if (started && !paused) inspectWorld();
+});
+$('mobile-inspect').addEventListener('click', () => {
+  if (started && !paused) inspectWorld();
+});
+$('close-inspect').addEventListener('click', () => $('inspect-panel').classList.add('hidden'));
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastTime) / 1000, 0.04);
+  lastTime = now;
+
+  if (!paused && started) {
+    updateMovement(dt);
+    voxelWorld.processQueue(2);
+    updateHud();
+  } else if (!paused) {
+    voxelWorld.processQueue(2);
+    setCameraRotation();
+  }
+
+  renderer.render(scene, camera);
+  if (now - lastInspectAt > 3000 && !$('inspect-panel').classList.contains('hidden')) {
+    $('inspect-panel').classList.add('hidden');
+  }
+}
+requestAnimationFrame(animate);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.45));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+resetWorld(20261218);
+setCameraRotation();
+updateHud();
+showToast('Seed 20261218 · Thế giới thử nghiệm đã sẵn sàng.');
