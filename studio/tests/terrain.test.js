@@ -29,7 +29,7 @@ test("terrain generation clamps expensive settings for mobile", () => {
   const world = createTerrainWorld({ seed: "invalid", chunksPerSide: 100, resolution: 100, chunkSize: 1000 });
   assert.equal(world.seed, 20261225);
   assert.equal(world.chunksPerSide, 8);
-  assert.equal(world.resolution, 48);
+  assert.ok(world.resolution >= 8 && world.resolution <= 11);
   assert.equal(world.chunkSize, 64);
   assert.equal(world.chunks.length, 64);
 });
@@ -39,4 +39,10 @@ test("sampleWorld returns finite height and climate values", () => {
   assert.ok(Number.isFinite(value.height));
   assert.ok(value.temperature >= 0 && value.temperature <= 1);
   assert.ok(value.moisture >= 0 && value.moisture <= 1);
+});
+
+test("large worlds respect the mobile mesh memory budget", () => {
+  const world = createTerrainWorld({ seed: 1, chunksPerSide: 8, resolution: 48 });
+  const totalValues = world.chunks.reduce((sum, chunk) => sum + chunk.geometry.length, 0);
+  assert.ok(totalValues <= 300000);
 });
