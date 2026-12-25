@@ -1,0 +1,24 @@
+name: THE HOW Studio tests
+
+on:
+  push:
+    branches: [web-prototype-001]
+    paths:
+      - "studio/**"
+      - ".github/workflows/studio-tests.yml"
+  pull_request:
+    paths:
+      - "studio/**"
+      - ".github/workflows/studio-tests.yml"
+
+jobs:
+  studio-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Studio unit tests
+        working-directory: studio
+        run: npm test
