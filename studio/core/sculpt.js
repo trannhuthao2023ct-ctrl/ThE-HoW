@@ -39,7 +39,7 @@ function makeGeometry(type, divisions = 20) {
 
 function rebuildNormals(g) {
   const sums=new Map(), positions=[];
-  for(let i=0;i<g.length;i+=6){
+  for(let i=0;i<g.length;i+=18){
     const a=[g[i],g[i+1],g[i+2]],b=[g[i+6],g[i+7],g[i+8]],c=[g[i+12],g[i+13],g[i+14]];
     const ab=b.map((v,k)=>v-a[k]),ac=c.map((v,k)=>v-a[k]);
     let n=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]];
