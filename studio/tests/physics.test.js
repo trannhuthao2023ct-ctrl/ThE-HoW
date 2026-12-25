@@ -7,8 +7,7 @@ import { createScene } from "../core/scene.js";
 test("fixed-step integration applies gravity and resolves the ground plane", () => {
   const world = createPhysicsWorld({ gravity: [0, -9.81, 0] });
   world.addBody({ id: "box", type: "dynamic", position: [0, 3, 0], halfExtents: [.5,.5,.5], friction: .8 });
-  const events = [];
-  for (let i = 0; i < 150; i++) events.push(...world.advance(1 / 60).events);
+  for (let i = 0; i < 150; i++) world.advance(1 / 60);
   const box = world.getBody("box");
   assert.ok(Math.abs(box.position[1] - .5) < .02);
   assert.ok(Math.abs(box.velocity[1]) < .05);
@@ -18,7 +17,8 @@ test("dynamic body collides with static AABB and does not pass through it", () =
   const world = createPhysicsWorld();
   world.addBody({ id: "platform", type: "static", position: [0, 1, 0], halfExtents: [2,.5,2] });
   world.addBody({ id: "box", type: "dynamic", position: [0, 4, 0], halfExtents: [.5,.5,.5] });
-  for (let i = 0; i < 150; i++) world.advance(1 / 60);
+  const events = [];
+  for (let i = 0; i < 150; i++) events.push(...world.advance(1 / 60).events);
   assert.ok(world.getBody("box").position[1] >= 1.99);
   assert.ok(events.some(e => e.type === "collision-enter"));
 });
@@ -58,10 +58,10 @@ test("play runtime simulates a private scene copy and stop restores its initial 
 });
 
 test("events survive multiple fixed substeps in one render frame", () => {
-  const world = createPhysicsWorld({ gravity: [0,0,0], fixedDelta: 1/60 });
+  const world = createPhysicsWorld({ gravity: [0,0,0], fixedDelta: .01 });
   world.addBody({ id: "zone", type: "static", position: [0,0,0], halfExtents: [.5,.5,.5], trigger: true });
-  world.addBody({ id: "player", type: "dynamic", position: [-1,0,0], velocity: [2,0,0], halfExtents: [.25,.25,.25] });
-  const result = world.advance(2/60);
+  world.addBody({ id: "player", type: "dynamic", position: [-.6,0,0], velocity: [0,0,0], halfExtents: [.25,.25,.25] });
+  const result = world.advance(.025);
   assert.ok(result.steps >= 2);
   assert.ok(result.events.some(e => e.type === "trigger-enter"));
 });
