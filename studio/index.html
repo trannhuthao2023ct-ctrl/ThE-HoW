@@ -137,7 +137,8 @@ $('#brushRadius').oninput=e=>{brushRadius=+e.target.value;$('#brushRadiusValue')
 $('#brushStrength').oninput=e=>{brushStrength=+e.target.value;$('#brushStrengthValue').textContent=brushStrength.toFixed(2)};
 $('#brushHardness').oninput=e=>{brushHardness=+e.target.value;$('#brushHardnessValue').textContent=brushHardness.toFixed(2)};
 $('#brushSpacing').oninput=e=>{brushSpacing=+e.target.value;$('#brushSpacingValue').textContent=brushSpacing.toFixed(2)};
-\n$('#assetsTab').onclick=()=>{$('#assetPanel').classList.toggle('open');$('#inspector').classList.remove('open')};$('#inspectTab').onclick=()=>{$('#inspector').classList.toggle('open');$('#assetPanel').classList.remove('open')};$('#closeAssets').onclick=()=>$('#assetPanel').classList.remove('open');$('#closeInspector').onclick=()=>$('#inspector').classList.remove('open');
+
+$('#assetsTab').onclick=()=>{$('#assetPanel').classList.toggle('open');$('#inspector').classList.remove('open')};$('#inspectTab').onclick=()=>{$('#inspector').classList.toggle('open');$('#assetPanel').classList.remove('open')};$('#closeAssets').onclick=()=>$('#assetPanel').classList.remove('open');$('#closeInspector').onclick=()=>$('#inspector').classList.remove('open');
 $('#assetSearch').oninput=e=>$$('.asset').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'flex':'none');
 function resizeStatus(){$('#screenSize').textContent=Math.round(innerWidth)+' × '+Math.round(innerHeight)}addEventListener('resize',resizeStatus);resizeStatus();load();
 if(!gl){$('.viewport-hint').textContent='WebGL2 không được hỗ trợ ở trình duyệt này. Hãy cập nhật Chrome, Edge, Firefox hoặc Safari.'}
