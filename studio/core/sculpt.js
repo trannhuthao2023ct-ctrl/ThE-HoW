@@ -12,7 +12,13 @@ function makeGeometry(type, divisions = 20) {
     const len=Math.hypot(...n)||1; n=n.map(v=>v/len);
     for(const p of [a,b,c]) out.push(...p,...n);
   };
-  if(type === "Sphere" || type === "Rock") {
+  if(type === "Tree") {
+    const lat=divisions*2, lon=divisions*3;
+    const point=(i,j)=>{const v=i/lat*Math.PI,u=j/lon*Math.PI*2;return [-Math.cos(u)*Math.sin(v)*.82,1+Math.cos(v)*.82,Math.sin(u)*Math.sin(v)*.82]};
+    for(let i=0;i<lat;i++) for(let j=0;j<lon;j++){const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1);pushTri(a,b,d);pushTri(b,c,d);}
+    const seg=divisions*2,rad=.15,y0=-1,y1=.55;
+    for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2,p0=[Math.cos(a)*rad,y0,Math.sin(a)*rad],p1=[Math.cos(b)*rad,y0,Math.sin(b)*rad],p2=[Math.cos(b)*rad,y1,Math.sin(b)*rad],p3=[Math.cos(a)*rad,y1,Math.sin(a)*rad];pushTri(p0,p1,p2);pushTri(p0,p2,p3);}
+  } else if(type === "Sphere" || type === "Rock") {
     const lat=divisions*2, lon=divisions*3;
     const point=(i,j)=>{const v=i/lat*Math.PI,u=j/lon*Math.PI*2;return [-Math.cos(u)*Math.sin(v),Math.cos(v),Math.sin(u)*Math.sin(v)]};
     for(let i=0;i<lat;i++) for(let j=0;j<lon;j++){
