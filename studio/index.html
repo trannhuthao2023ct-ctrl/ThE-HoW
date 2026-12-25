@@ -82,7 +82,7 @@ function rayFromScreen(clientX,clientY){
 function raycastObject(clientX,clientY){
  const ray=rayFromScreen(clientX,clientY);let best=null,bestT=Infinity;
  for(const o of objects){
-  const radius=(o.type==='Tree'?2.8:Math.sqrt(3))*Math.max(...o.scale),oc=ray.origin.map((v,i)=>v-o.pos[i]),b=dot(oc,ray.direction),c=dot(oc,oc)-radius*radius;
+  let localRadius=o.type==='Tree'?2.8:Math.sqrt(3);if(o.geometry?.length){localRadius=0;for(let i=0;i<o.geometry.length;i+=6)localRadius=Math.max(localRadius,Math.hypot(o.geometry[i],o.geometry[i+1],o.geometry[i+2]))}const radius=localRadius*Math.max(...o.scale),oc=ray.origin.map((v,i)=>v-o.pos[i]),b=dot(oc,ray.direction),c=dot(oc,oc)-radius*radius;
   if(b*b-c<0)continue;
   const local=hitSphere(clientX,clientY,o);if(!local)continue;
   const m=model(o),world=[m[0]*local[0]+m[4]*local[1]+m[8]*local[2]+m[12],m[1]*local[0]+m[5]*local[1]+m[9]*local[2]+m[13],m[2]*local[0]+m[6]*local[1]+m[10]*local[2]+m[14]],t=dot(world.map((v,i)=>v-ray.origin[i]),ray.direction);
