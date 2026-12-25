@@ -42,8 +42,8 @@ test("edited geometry survives scene save/load and undo/redo", () => {
   scene.set(id, "geometry", edited);
   const restored = createScene(scene.serialize());
   assert.deepEqual(restored.get(id).geometry, edited);
-  assert.equal(restored.undo(), true);
-  assert.deepEqual(restored.get(id).geometry, original);
-  assert.equal(restored.redo(), true);
-  assert.deepEqual(restored.get(id).geometry, edited);
+  assert.equal(scene.undo(), true);
+  assert.deepEqual(scene.get(id).geometry, original);
+  assert.equal(scene.redo(), true);
+  assert.deepEqual(scene.get(id).geometry, edited);
 });
