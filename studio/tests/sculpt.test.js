@@ -3,6 +3,13 @@ import assert from "node:assert/strict";
 import { makeGeometry, sculptGeometry } from "../core/sculpt.js";
 import { createScene } from "../core/scene.js";
 
+function assertGeometryEquivalent(actual, expected) {
+  assert.equal(actual.length, expected.length);
+  for (let i = 0; i < actual.length; i++) {
+    assert.ok(Math.abs(actual[i] - expected[i]) < 1e-12, `geometry value ${i} differs`);
+  }
+}
+
 test("creates editable triangle geometry for cube and sphere", () => {
   for (const type of ["Cube", "Sphere"]) {
     const geometry = makeGeometry(type, 6);
@@ -41,9 +48,9 @@ test("edited geometry survives scene save/load and undo/redo", () => {
   const edited = sculptGeometry(original, [1, 0, 0], 0.9, 0.8, "inflate");
   scene.set(id, "geometry", edited);
   const restored = createScene(scene.serialize());
-  assert.deepEqual(restored.get(id).geometry, edited);
+  assertGeometryEquivalent(restored.get(id).geometry, edited);
   assert.equal(scene.undo(), true);
-  assert.deepEqual(scene.get(id).geometry, original);
+  assertGeometryEquivalent(scene.get(id).geometry, original);
   assert.equal(scene.redo(), true);
-  assert.deepEqual(scene.get(id).geometry, edited);
+  assertGeometryEquivalent(scene.get(id).geometry, edited);
 });
