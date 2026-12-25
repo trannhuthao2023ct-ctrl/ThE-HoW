@@ -146,7 +146,8 @@ $('#brushStrength').oninput=e=>{brushStrength=+e.target.value;$('#brushStrengthN
 $('#brushStrengthNumber').onchange=e=>{brushStrength=Math.max(.001,+e.target.value||.001);e.target.value=brushStrength;$('#brushStrength').value=Math.min(5,brushStrength);$('#brushStrengthValue').textContent=brushStrength.toFixed(2)};
 $('#brushHardness').oninput=e=>{brushHardness=+e.target.value;$('#brushHardnessValue').textContent=brushHardness.toFixed(2)};
 $('#brushSpacing').oninput=e=>{brushSpacing=+e.target.value;$('#brushSpacingValue').textContent=brushSpacing.toFixed(2)};
-$('#subdivideMesh').onclick=()=>{const o=objects.find(x=>x.id===selected);if(!o){toast('Chọn mô hình trước khi tăng chi tiết');return}const geometry=subdivideGeometry(o.geometry||makeGeometry(o.type,18));scene.set(o.id,'geometry',geometry);objects=scene.list();renderInspector();toast('Đã chia nhỏ lưới: số mặt tăng gấp 4')};\n
+$('#subdivideMesh').onclick=()=>{const o=objects.find(x=>x.id===selected);if(!o){toast('Chọn mô hình trước khi tăng chi tiết');return}const geometry=subdivideGeometry(o.geometry||makeGeometry(o.type,18));scene.set(o.id,'geometry',geometry);objects=scene.list();renderInspector();toast('Đã chia nhỏ lưới: số mặt tăng gấp 4')};
+
 
 $('#assetsTab').onclick=()=>{$('#assetPanel').classList.toggle('open');$('#inspector').classList.remove('open')};$('#inspectTab').onclick=()=>{$('#inspector').classList.toggle('open');$('#assetPanel').classList.remove('open')};$('#closeAssets').onclick=()=>$('#assetPanel').classList.remove('open');$('#closeInspector').onclick=()=>$('#inspector').classList.remove('open');
 $('#assetSearch').oninput=e=>$$('.asset').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'flex':'none');
