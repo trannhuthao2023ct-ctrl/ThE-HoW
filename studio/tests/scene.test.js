@@ -34,3 +34,19 @@ test("rejects cyclic parenting and removes descendants", () => {
   assert.deepEqual(scene.list(), []);
   assert.throws(() => scene.get(child), /Không có đối tượng/);
 });
+
+test("all returns nested group members and preserves them through serialization", () => {
+  const scene = createScene();
+  const group = scene.add({ name: "Group", components: { type: "Group", pos: [0, 0, 0], motion: { axis: "y", amplitude: 1, speed: 1, enabled: true } } });
+  const a = scene.add({ name: "Cube", components: { type: "Cube", pos: [-1, 0, 0] } });
+  const b = scene.add({ name: "Sphere", components: { type: "Sphere", pos: [1, 0, 0] } });
+  scene.reparent(a, group);
+  scene.reparent(b, group);
+  assert.equal(scene.list().length, 1);
+  assert.deepEqual(scene.children(group), [a, b]);
+  assert.equal(scene.all().length, 3);
+  const restored = createScene(scene.serialize());
+  assert.equal(restored.all().length, 3);
+  assert.deepEqual(restored.children(group), [a, b]);
+  assert.equal(restored.get(group).motion.axis, "y");
+});
