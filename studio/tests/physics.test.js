@@ -48,6 +48,8 @@ test("play runtime simulates a private scene copy and stop restores its initial 
   }});
   const runtime = createRuntime(scene.toJSON());
   runtime.start();
+  assert.equal(runtime.getEntity(id).id, id);
+  assert.ok(runtime.getEntities().some(entity => entity.id === id));
   for (let i = 0; i < 90; i++) runtime.update(1 / 60);
   assert.ok(runtime.getEntity(id).pos[1] < 3);
   assert.deepEqual(scene.get(id).pos, [0,3,0]);
