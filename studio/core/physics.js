@@ -80,10 +80,11 @@ export function createPhysicsWorld({gravity=[0,-9.81,0],fixedDelta=1/60,maxSubSt
     return {tick,events:events.map(e=>({...e,normal:[...e.normal]}))};
   }
   function advance(delta){
-    accumulator+=clamp(Number(delta)||0,0,.25);let steps=0;
-    while(accumulator>=dt&&steps<maxSteps){fixedStep();accumulator-=dt;steps++}
+    accumulator+=clamp(Number(delta)||0,0,.25);let steps=0;const frameEvents=[];
+    while(accumulator>=dt&&steps<maxSteps){const result=fixedStep();frameEvents.push(...result.events);accumulator-=dt;steps++}
     if(steps===maxSteps)accumulator=Math.min(accumulator,dt);
-    return {steps,alpha:accumulator/dt,tick,events:events.map(e=>({...e,normal:[...e.normal]}))};
+    events.length=0;events.push(...frameEvents);
+    return {steps,alpha:accumulator/dt,tick,events:frameEvents.map(e=>({...e,normal:[...e.normal]}))};
   }
   return {
     addBody,removeBody,getBody,setVelocity,setPosition,
