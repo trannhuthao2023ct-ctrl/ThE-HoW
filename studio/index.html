@@ -18,11 +18,11 @@
 <div class="app">
 <header class="topbar">
   <div class="brand"><span>THE HOW</span> STUDIO</div><span class="tag">WEB ENGINE · PROTOTYPE 002</span>
-  <div class="mobile-tabs"><button id="assetsTab">☷ Tài nguyên</button><button id="inspectTab">☷ Inspector</button></div>
+  <div class="mobile-tabs"><button id="assetsTab" onclick="document.getElementById('assetPanel').classList.toggle('open');document.getElementById('inspector').classList.remove('open')">☷ Tài nguyên</button><button id="inspectTab" onclick="document.getElementById('inspector').classList.toggle('open');document.getElementById('assetPanel').classList.remove('open')">☷ Inspector</button></div>
   <div class="top-actions"><button id="newScene">Mới</button><button id="saveScene">Lưu</button><button id="playRuntime" class="runtime-button">▶ Chạy</button><button id="workspaceSettingsButton" title="Tùy biến giao diện">⚙ Giao diện</button><button id="undoScene" title="Hoàn tác">↶</button><button id="redoScene" title="Làm lại">↷</button><button id="exportScene" class="optional">Xuất JSON</button><button id="importBtn" class="optional">Nhập tài nguyên</button><input id="fileInput" class="file-input" type="file" multiple accept="image/*,.wav,.mp3,.ogg,.json"></div>
 </header>
 <main class="main">
-<aside class="panel left" id="assetPanel"><div class="panel-head">Kho tài nguyên <button id="closeAssets" aria-label="Đóng">×</button></div><div class="panel-scroll">
+<aside class="panel left" id="assetPanel"><div class="panel-head">Kho tài nguyên <button id="closeAssets" aria-label="Đóng" onclick="document.getElementById('assetPanel').classList.remove('open')">×</button></div><div class="panel-scroll">
 <input class="search" id="assetSearch" placeholder="Tìm tài nguyên...">
 <div class="section-label">Tạo nhanh · Procedural</div><div class="asset-grid">
 <button class="asset" data-add="Tree"><span class="asset-icon">♣</span><b>Cây</b><small>Procedural mesh</small></button>
@@ -65,7 +65,7 @@
 </section><section id="sculptDock" class="sculpt-dock" hidden><div class="sculpt-head"><span>✧ BỘ DỤNG CỤ TẠO HÌNH</span><select id="sculptDockPosition" aria-label="Vị trí bảng dụng cụ"><option value="right">Bên phải</option><option value="left">Bên trái</option><option value="bottom">Phía dưới</option></select><button id="hideSculptDock" title="Ẩn bảng">Ẩn ×</button></div><div class="sculpt-tools" id="sculptTools"><button data-sculpt="inflate" class="active"><b>Đắp / Nặn</b><small>Tăng thể tích</small></button><button data-sculpt="pull" class=""><b>Kéo dài</b><small>Kéo vùng lưới</small></button><button data-sculpt="grab" class=""><b>Di chuyển</b><small>Dời vùng bề mặt</small></button><button data-sculpt="engrave" class=""><b>Khoét</b><small>Lấy bớt thể tích</small></button><button data-sculpt="pinch" class=""><b>Bóp</b><small>Thu vào tâm cọ</small></button><button data-sculpt="crease" class=""><b>Tạo nếp</b><small>Tạo rãnh sắc</small></button><button data-sculpt="file" class=""><b>Dũa</b><small>Hạ gồ ghề</small></button><button data-sculpt="scrape" class=""><b>Cạo</b><small>Cắt gồ theo mặt</small></button><button data-sculpt="flatten" class=""><b>Làm phẳng</b><small>Ép bề mặt</small></button><button data-sculpt="flattenPlane" class=""><b>Mặt phẳng</b><small>Ép theo mặt ngang</small></button><button data-sculpt="smooth" class=""><b>Làm mịn</b><small>Giảm gồ ghề</small></button><button data-sculpt="polish" class=""><b>Làm láng</b><small>Láng mạnh</small></button><button data-sculpt="texture" class=""><b>Tạo vân</b><small>Khắc vân</small></button><button data-sculpt="noise" class=""><b>Gồ tự nhiên</b><small>Tạo biến thiên</small></button></div><div class="sculpt-controls"><div class="field"><label>Kích thước cọ <span id="brushRadiusValue">0.32</span></label><input id="brushRadius" type="range" min="0.02" max="10" step="0.01" value="0.32"><input id="brushRadiusNumber" type="number" min="0.001" step="0.01" value="0.32" aria-label="Nhập kích thước cọ"></div><div class="field"><label>Cường độ <span id="brushStrengthValue">0.55</span></label><input id="brushStrength" type="range" min="0.01" max="5" step="0.01" value="0.55"><input id="brushStrengthNumber" type="number" min="0.001" step="0.01" value="0.55" aria-label="Nhập cường độ cọ"></div><div class="field"><label>Độ mềm viền <span id="brushHardnessValue">0.35</span></label><input id="brushHardness" type="range" min="0" max="1" step="0.01" value="0.35"></div><div class="field"><label>Khoảng cách nét <span id="brushSpacingValue">0.25</span></label><input id="brushSpacing" type="range" min="0.05" max="1" step="0.01" value="0.25"></div></div><button id="subdivideMesh" style="width:100%;margin-top:8px;background:#e8f3ff;border-color:#9dbce0">＋ Tăng chi tiết lưới (chia nhỏ mặt)</button><div class="sculpt-note">Chọn một vật thể, bật Nặn rồi kéo trên bề mặt. Kéo dài / Di chuyển dùng hướng rê tay để biến dạng vùng lưới. Có thể hoàn tác từng nét bằng nút ↶.</div></section></div>
 <div class="bottom"><div class="bottom-pane"><div class="bottom-title" style="display:flex;align-items:center;justify-content:space-between">SCENE HIERARCHY <button id="multiSelectToggle" style="font-size:9px;padding:4px 6px">Chọn nhiều: tắt</button></div><div id="hierarchy"></div></div><div class="bottom-pane"><div class="bottom-title">ASSET SHELF</div><div id="shelf" class="muted" style="font-size:11px">Tài nguyên của cảnh sẽ hiển thị ở đây.</div></div></div>
 </section>
-<aside class="panel right" id="inspector"><div class="panel-head">Inspector <button id="closeInspector" aria-label="Đóng">×</button></div><div class="panel-scroll" id="inspectorContent"><div class="empty">Chọn một đối tượng trong cảnh để chỉnh sửa thuộc tính.</div></div></aside>
+<aside class="panel right" id="inspector"><div class="panel-head">Inspector <button id="closeInspector" aria-label="Đóng" onclick="document.getElementById('inspector').classList.remove('open')">×</button></div><div class="panel-scroll" id="inspectorContent"><div class="empty">Chọn một đối tượng trong cảnh để chỉnh sửa thuộc tính.</div></div></aside>
 </main>
 <footer class="status"><span class="good">● WebGL2</span><span id="objectCount">0 đối tượng</span><span id="screenSize">Đang đo màn hình…</span><span class="hide-mobile">Lưu cục bộ trên thiết bị</span><span style="margin-left:auto">THE HOW ENGINE</span></footer>
 </div><div id="toast" class="toast"></div>
@@ -75,18 +75,7 @@ import { makeGeometry, sculptGeometry, subdivideGeometry } from './core/sculpt.j
 import { createTerrainWorld } from './core/terrain.js';
 import { createRuntime } from './core/runtime.js';
 (()=>{'use strict';
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
-document.addEventListener('click',event=>{
- const button=event.target.closest('#assetsTab,#inspectTab,#closeAssets,#closeInspector');
- if(!button)return;
- const assets=document.getElementById('assetPanel');
- const inspector=document.getElementById('inspector');
- if(button.id==='assetsTab'){assets?.classList.toggle('open');inspector?.classList.remove('open')}
- else if(button.id==='inspectTab'){inspector?.classList.toggle('open');assets?.classList.remove('open')}
- else if(button.id==='closeAssets')assets?.classList.remove('open');
- else if(button.id==='closeInspector')inspector?.classList.remove('open');
-});
-
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const canvas=$('#view'),gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
 let scene=createScene(),objects=[],selected=null,runtime=null,lastRuntimeFrame=performance.now(),multiSelectMode=false,showGrid=true,wire=false,drag=null,yaw=.65,pitch=.42,zoom=7,target=[0,0,0],tool='select',uploaded=[],selectedIds=[],sculptMode='inflate',brushRadius=.32,brushStrength=.55,brushHardness=.35,brushSpacing=.25,lastBrushPoint=null,lastBrushStamp=null;
 const stateKey='thehow-studio-scene-v2';
