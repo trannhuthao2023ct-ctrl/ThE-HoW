@@ -5,7 +5,7 @@
 import { createPhysicsWorld } from "./physics.js";
 
 const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
-const flatten=e=>({id:e.id,name:e.name,parent:e.parent,...clone(e.components||{})});
+const flatten=(id,e)=>({id,name:e.name,parent:e.parent,...clone(e.components||{})});
 
 export function createRuntime(sceneSnapshot,{gravity=[0,-9.81,0],fixedDelta=1/60,maxSubSteps=8}={}){
   const source=typeof sceneSnapshot==="string"?JSON.parse(sceneSnapshot):clone(sceneSnapshot);
@@ -52,9 +52,9 @@ export function createRuntime(sceneSnapshot,{gravity=[0,-9.81,0],fixedDelta=1/60
       const result=world.step();syncPhysics();elapsed+=world.fixedDelta;lastEvents=result.events;
       return {status,elapsed,tick:result.tick,events:lastEvents};
     },
-    getEntities:()=>Object.values(state.entities).map(flatten),
+    getEntities:()=>Object.entries(state.entities).map(([id,e])=>flatten(id,e)),
     getTransforms:()=>Object.entries(state.entities).filter(([,e])=>e.components?.physics?.enabled).map(([id,e])=>({id,pos:[...(e.components.pos||[0,0,0])],velocity:[...(e.components.velocity||[0,0,0])]})),
-    getEntity:id=>state.entities[id]?flatten(state.entities[id]):null,
+    getEntity:id=>state.entities[id]?flatten(id,state.entities[id]):null,
     getEvents:()=>clone(lastEvents),
     getSnapshot:()=>clone(state),
     get status(){return status},
