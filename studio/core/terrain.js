@@ -95,7 +95,10 @@ function buildChunk({ seed, chunkX, chunkZ, chunkSize, resolution }) {
 export function createTerrainWorld({ seed = 20261225, chunkSize = 16, chunksPerSide = 4, resolution = 20 } = {}) {
   const normalizedSeed = Number.isFinite(Number(seed)) ? (Number(seed) | 0) : 20261225;
   const count = clamp(Math.floor(chunksPerSide), 1, 8);
-  const cells = clamp(Math.floor(resolution), 8, 48);
+  const requestedCells = clamp(Math.floor(resolution), 8, 48);
+  // Keep serialized mesh data below ~300k numeric values so mobile localStorage remains practical.
+  const budgetCells = Math.max(8, Math.floor(Math.sqrt(300000 / (count * count * 36))));
+  const cells = Math.min(requestedCells, budgetCells);
   const size = clamp(Number(chunkSize) || 16, 8, 64);
   const start = -Math.floor(count / 2);
   const chunks = [];
