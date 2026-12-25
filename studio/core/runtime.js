@@ -53,7 +53,7 @@ export function createRuntime(sceneSnapshot,{gravity=[0,-9.81,0],fixedDelta=1/60
       return {status,elapsed,tick:result.tick,events:lastEvents};
     },
     getEntities:()=>Object.values(state.entities).map(flatten),
-    getTransforms:()=>Object.values(state.entities).filter(e=>e.components?.physics?.enabled).map(e=>({id:Object.keys(state.entities).find(k=>state.entities[k]===e),pos:[...(e.components.pos||[0,0,0])],velocity:[...(e.components.velocity||[0,0,0])]})),
+    getTransforms:()=>Object.entries(state.entities).filter(([,e])=>e.components?.physics?.enabled).map(([id,e])=>({id,pos:[...(e.components.pos||[0,0,0])],velocity:[...(e.components.velocity||[0,0,0])]})),
     getEntity:id=>state.entities[id]?flatten(state.entities[id]):null,
     getEvents:()=>clone(lastEvents),
     getSnapshot:()=>clone(state),
