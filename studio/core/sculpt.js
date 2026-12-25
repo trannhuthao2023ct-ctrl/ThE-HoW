@@ -70,9 +70,9 @@ function sculptGeometry(source, center, radius, strength, mode) {
     const group=groups.get(k),p=group.p,dist=Math.hypot(p[0]-center[0],p[1]-center[1],p[2]-center[2]);
     if(dist>radius)continue;
     const w=falloff(dist),len=Math.hypot(...p)||1,n=p.map(v=>v/len);let q=[...p];
-    if(mode==="smooth"||mode==="polish"){
+    if(mode==="smooth"||mode==="polish"||mode==="file"){
       const near=[...(adjacency.get(k)||[])].map(nk=>groups.get(nk).p);
-      if(near.length){const avg=[0,1,2].map(j=>near.reduce((sum,v)=>sum+v[j],0)/near.length);const amount=(mode==="polish"?.82:.42)*w*strength;q=q.map((v,j)=>v+(avg[j]-v)*amount);}
+      if(near.length){const avg=[0,1,2].map(j=>near.reduce((sum,v)=>sum+v[j],0)/near.length);const amount=(mode==="polish"?.82:mode==="file"?.58:.42)*w*strength;q=q.map((v,j)=>v+(avg[j]-v)*amount);if(mode==="file")q=q.map((v,j)=>v-n[j]*.035*w*strength);}
     } else if(mode==="flatten"){
       const target=Math.hypot(...center)||1;const amount=.65*w*strength;q=q.map((v,j)=>v+(n[j]*target-v)*amount);
     } else if(mode==="engrave"||mode==="inflate"){
