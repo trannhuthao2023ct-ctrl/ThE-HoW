@@ -4,3 +4,36 @@
 .layout>#assetsPanel{grid-column:1}.layout>.workspace{grid-column:2}.layout>#inspectorPanel{grid-column:3}@media(max-width:680px){.layout>#assetsPanel,.layout>#inspectorPanel{grid-column:auto}.actions #exportGLB{display:none}}
 
 .runtime-mode .panel-content,.runtime-mode .toolbar,.runtime-mode .hierarchy-dock{pointer-events:none;opacity:.45}.runtime-mode .viewport-wrap{cursor:crosshair}
+
+/* THE HOW Studio monochrome interface */
+:root{color-scheme:dark;--bg:#080808;--panel:#111;--line:#333;--text:#f5f5f5;--muted:#aaa;--accent:#fff;--left:250px;--right:290px}
+html,body{background:#080808;color:#f5f5f5}
+button{background:#171717;color:#f5f5f5;border-color:#444}
+button:hover{border-color:#fff;background:#252525}
+button.primary,.toolbar button.active{background:#fff!important;color:#000!important;border-color:#fff!important}
+button.danger{background:#171717;color:#fff;border-color:#666}
+.homebar,.editorbar,.mobile-nav{background:#080808;border-color:#333}
+.panel,.hierarchy-dock{background:#111}
+.workspace{background:#101010}
+.viewport-wrap{background:radial-gradient(ellipse at 50% 30%,#303030,#101010 80%)}
+.project-card{background:#111;border-color:#383838}
+.project-thumb{background:linear-gradient(135deg,#080808,#303030);color:#fff}
+.brand i,.hero small,.hero em,.inspector-section h4{color:#fff}
+.tree-row.selected,.tree-row:hover{background:#303030}
+.readout span{background:#080808e8;border-color:#555;color:#fff}
+.readout span+span{color:#ccc}
+.view-actions button{background:#111e}
+.modal{background:#000d}
+.modal-card{background:#151515;border-color:#555}
+#toast{background:#fff;color:#000}
+.panel-content input:not([type=range]):not([type=checkbox]),.panel-content select,.field input,.field select,.modal-card input,.modal-card select,.settings-grid input,.settings-grid select{background:#080808;color:#fff;border-color:#444}
+.theme-light{--bg:#fff;--panel:#f2f2f2;--line:#ccc;--text:#111;--muted:#555;--accent:#000;color-scheme:light}
+.theme-light html,.theme-light body{background:#fff;color:#111}
+.theme-light .homebar,.theme-light .editorbar,.theme-light .mobile-nav{background:#fff;color:#111}
+.theme-light .panel,.theme-light .hierarchy-dock,.theme-light .project-card{background:#f2f2f2;color:#111}
+.theme-light .workspace{background:#eee}
+.theme-light .viewport-wrap{background:radial-gradient(ellipse at 50% 30%,#ddd,#f5f5f5 80%)}
+.theme-light button{background:#fff;color:#111;border-color:#bbb}
+.theme-light button.primary,.theme-light .toolbar button.active{background:#000!important;color:#fff!important;border-color:#000!important}
+.theme-light .modal-card{background:#fff;color:#111}
+.theme-light .panel-content input:not([type=range]):not([type=checkbox]),.theme-light .panel-content select,.theme-light .field input,.theme-light .field select,.theme-light .modal-card input,.theme-light .modal-card select,.theme-light .settings-grid input,.theme-light .settings-grid select{background:#fff;color:#111}
