@@ -54,4 +54,12 @@ function sculptGeometry(source,center,radius,strength,mode,direction=[0,0,0],har
  for(const [key,q] of edits)for(const off of groups.get(key).offsets){g[off]=q[0];g[off+1]=q[1];g[off+2]=q[2]}
  rebuildNormals(g);return g;
 }
-export{makeGeometry,sculptGeometry};
+function subdivideGeometry(source){
+ const out=[],mid=(a,b)=>a.map((v,i)=>(v+b[i])*.5);
+ for(let i=0;i<source.length;i+=18){
+  const a=[source[i],source[i+1],source[i+2]],b=[source[i+6],source[i+7],source[i+8]],c=[source[i+12],source[i+13],source[i+14]],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);
+  for(const p of [a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca])out.push(...p,0,0,0);
+ }
+ rebuildNormals(out);return out;
+}
+export{makeGeometry,sculptGeometry,subdivideGeometry};
