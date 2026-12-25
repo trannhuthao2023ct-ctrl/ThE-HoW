@@ -73,6 +73,7 @@ export function createScene(serialized = null) {
     get: id => flatten(getEntity(id)),
     children: (parent = null) => childrenOf(parent),
     list: (parent = null) => childrenOf(parent).map(id => flatten(getEntity(id))),
+    all: () => Object.keys(state.entities).map(id => flatten(getEntity(id))),
     undo: () => travel(past, future),
     redo: () => travel(future, past),
     toJSON: () => clone(state),
