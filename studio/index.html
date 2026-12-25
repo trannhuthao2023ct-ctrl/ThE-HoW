@@ -108,7 +108,7 @@ function renderInspector(){
  $('#objColor').oninput=e=>{scene.set(o.id,'color',e.target.value);objects=scene.list()};
  $('#objRough').oninput=e=>{scene.set(o.id,'rough',+e.target.value);objects=scene.list();$('#roughValue').textContent=Number(e.target.value).toFixed(2)};
  $('#deleteObject').onclick=()=>{scene.remove(o.id);objects=scene.list();selected=null;renderLists();renderInspector()};
- $$('[data-sculpt]').forEach(el=>el.onclick=()=>{sculptMode=el.dataset.sculpt;renderInspector();toast('Cọ tạo hình: '+el.textContent.trim())});
+ 
  
 }
 function save(){localStorage.setItem(stateKey,JSON.stringify(scene.toJSON()));toast('Đã lưu cảnh trên thiết bị này')}
