@@ -6,3 +6,5 @@ test('mobile settings button is wired',()=>assert.ok(js.includes("$on('mobileSet
 
 
 test('all repeated control bindings use querySelectorAll',()=>{assert.ok(js.includes("$$('[data-hide]').forEach"));assert.ok(js.includes("$('[data-mobile]').forEach"));assert.ok(js.includes("$('#toolbarOptions input').map"));assert.ok(js.includes("$('[data-tool]').forEach(b=>b.classList.toggle('hidden'"));assert.ok(!js.includes("$('[data-hide]').forEach"));assert.ok(!js.includes("$('[data-mobile]').forEach"))});
+
+test('mobile hierarchy is opened only by its navigation control',()=>{assert.match(css,/@media\(max-width:680px\)\{\.workspace\{grid-template-rows:36px minmax\(0,1fr\)\}\.hierarchy-dock\{display:none!important\}/);assert.ok(js.includes("$('#themeSetting').onchange="))});
