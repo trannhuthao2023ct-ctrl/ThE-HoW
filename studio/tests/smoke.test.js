@@ -9,6 +9,9 @@ test('all repeated control bindings use querySelectorAll',()=>{assert.ok(js.incl
 
 test('mobile hierarchy is opened only by its navigation control',()=>{assert.match(css,/@media\(max-width:680px\)\{\.workspace\{grid-template-rows:36px minmax\(0,1fr\)\}\.hierarchy-dock\{display:none!important\}/);assert.ok(js.includes("$('#themeSetting').onchange="))});
 
-test('editing tools are grouped and clearly labeled',()=>{assert.ok(html.includes('class="tool-group"'));for(const name of ['Chọn','Di chuyển','Xoay','Tỷ lệ','Nặn'])assert.ok(html.includes('>'+name+'</span>'));assert.ok(css.includes('.toolbar .tool-group button'))});
+test('editing tools are grouped and clearly labeled',()=>{assert.ok(html.includes('class="tool-group"'));for(const name of ['Chọn','Di chuyển','Xoay','Tỷ lệ','Đắp'])assert.ok(html.includes('>'+name+'</span>'));assert.ok(css.includes('.toolbar .tool-group button'))});
 test('sculpt tool supports subdivision and raise/lower along normals',()=>{assert.ok(html.includes('id="subdivideMesh"'));assert.ok(html.includes('id="sculptDirection"'));assert.ok(js.includes('function subdivideSelected()'));assert.ok(js.includes('addScaledVector(normal,k*falloff)'))});
 test('tool shortcuts are wired',()=>{for(const k of ['q','w','e','r','t'])assert.ok(js.includes("e.key.toLowerCase()==='"+k+"'"))});
+
+test('dedicated tools drawer and sphere brush controls are present',()=>{for(const id of ['toolsToggle','toolDrawer','toolsClose','brushRadius','brushStrength','brushSpacing','brushRadiusValue'])assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('ĐẮP BỀ MẶT'));assert.ok(js.includes('function updateBrushCursor'));assert.ok(js.includes('function addStrokeStamp'));assert.ok(js.includes('function sculptStamp'));assert.ok(js.includes('mergeVertices'))});
+test('surface brush follows pointer and stamps a continuous stroke',()=>{assert.ok(js.includes('lastBrushPoint=h.point.clone()'));assert.ok(js.includes('from.clone().lerp(h.point,i/count)'));assert.ok(js.includes('brushPreview.position.copy(hitInfo.point)'))});
