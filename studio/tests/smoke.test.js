@@ -8,3 +8,7 @@ test('mobile settings button is wired',()=>assert.ok(js.includes("$on('mobileSet
 test('all repeated control bindings use querySelectorAll',()=>{assert.ok(js.includes("$$('[data-hide]').forEach"));assert.ok(js.includes("$('[data-mobile]').forEach"));assert.ok(js.includes("$('#toolbarOptions input').map"));assert.ok(js.includes("$('[data-tool]').forEach(b=>b.classList.toggle('hidden'"))});
 
 test('mobile hierarchy is opened only by its navigation control',()=>{assert.match(css,/@media\(max-width:680px\)\{\.workspace\{grid-template-rows:36px minmax\(0,1fr\)\}\.hierarchy-dock\{display:none!important\}/);assert.ok(js.includes("$('#themeSetting').onchange="))});
+
+test('editing tools are grouped and clearly labeled',()=>{assert.ok(html.includes('class="tool-group"'));for(const name of ['Chọn','Di chuyển','Xoay','Tỷ lệ','Nặn'])assert.ok(html.includes('>'+name+'</span>'));assert.ok(css.includes('.toolbar .tool-group button'))});
+test('sculpt tool supports subdivision and raise/lower along normals',()=>{assert.ok(html.includes('id="subdivideMesh"'));assert.ok(html.includes('id="sculptDirection"'));assert.ok(js.includes('function subdivideSelected()'));assert.ok(js.includes('addScaledVector(normal,k*falloff)'))});
+test('tool shortcuts are wired',()=>{for(const k of ['q','w','e','r','t'])assert.ok(js.includes("e.key.toLowerCase()==='"+k+"'"))});
