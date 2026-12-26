@@ -49,7 +49,6 @@ function reset(o,k,v){pushHistory();if(k==='position')o.position.set(...v);if(k=
 function pointer(e){const r=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mouse,camera)}
 function hit(e,obj){pointer(e);return ray.intersectObject(obj||content,true).find(h=>h.object.userData.id||h.object.parent?.userData.id)}
 function hitAt(x,y,obj){const r=renderer.domElement.getBoundingClientRect();mouse.x=(x-r.left)/r.width*2-1;mouse.y=-(y-r.top)/r.height*2+1;ray.setFromCamera(mouse,camera);return ray.intersectObject(obj||content,true).find(h=>h.object.userData.id||h.object.parent?.userData.id)}
-function hit(e,obj){return hitAt(e.clientX,e.clientY,obj)}
 function worldHitNormal(h,o){return (h.face?.normal?.clone()||new THREE.Vector3(0,1,0)).applyMatrix3(new THREE.Matrix3().getNormalMatrix(o.matrixWorld)).normalize()}
 function ensureSculptTopology(o){if(!o.geometry.index){const merged=mergeVertices(o.geometry,1e-5);o.geometry.dispose();o.geometry=merged;o.geometry.computeVertexNormals()}}
 function buildSculptNeighbors(g){const p=g.attributes.position,sets=Array.from({length:p.count},()=>new Set()),idx=g.index;if(idx){for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);sets[a].add(b);sets[a].add(c);sets[b].add(a);sets[b].add(c);sets[c].add(a);sets[c].add(b)}}return sets.map(s=>[...s])}
