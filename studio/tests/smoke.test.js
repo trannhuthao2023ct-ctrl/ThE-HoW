@@ -3,3 +3,5 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 test('workspace controls include light mode and viewport colors',()=>{for(const id of ['themeSetting','viewportColor','gridColor','mobileSettings'])assert.ok(html.includes('id="'+id+'"'));assert.ok(js.includes("scene.background.set(viewportColor)"));assert.ok(js.includes("grid.material.color.set(gridColor)"))});
 test('mobile panels can reopen after being hidden',()=>{assert.ok(js.includes("panel.classList.remove('panel-hidden');panel.classList.toggle('mobile-open')"));assert.ok(js.includes("dock.classList.remove('hidden');dock.classList.toggle('mobile-open')"));assert.ok(css.includes('.hierarchy-dock.mobile-open'))});
 test('mobile settings button is wired',()=>assert.ok(js.includes("$on('mobileSettings',openSettings)")));
+
+test('all repeated control bindings use querySelectorAll',()=>{assert.ok(js.includes("$$('[data-hide]').forEach"));assert.ok(js.includes("$$('[data-mobile]').forEach"));assert.doesNotMatch(js,/(?<!\$)\$\('[^']+'\)\.forEach/)});
