@@ -21,4 +21,4 @@ test('sculpt strokes sample along screen path and clean up on cancel',()=>{asser
 test('floating tool bubble can be dragged and stays within viewport',()=>{assert.ok(html.includes('class="tool-bubble-launcher"'));assert.ok(js.includes('function attachFloatingDrag'));assert.ok(js.includes('maxX=pr.width-el.offsetWidth'))});
 test('sculpt topology and subdivision release temporary geometry',()=>{assert.ok(js.includes('ensureSculptTopology(o)'));assert.ok(js.includes('src.dispose();next.computeVertexNormals()'))});
 
-test('setTool iterates all tool buttons safely',()=>{assert.ok(js.includes("$$('[data-tool]').forEach(b=>b.classList.toggle('active'"));assert.ok(!js.includes("$('[data-tool]').forEach"))});
+test('setTool iterates all tool buttons safely',()=>{assert.ok(js.includes("$$('[data-tool]').forEach(b=>b.classList.toggle('active'"));assert.doesNotMatch(js,/(?<!\\$)\\$\\('\[data-tool\]'\)\.forEach/)});
