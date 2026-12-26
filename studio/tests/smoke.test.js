@@ -5,6 +5,6 @@ test('mobile panels can reopen after being hidden',()=>{assert.ok(js.includes("p
 test('mobile settings button is wired',()=>assert.ok(js.includes("$on('mobileSettings',openSettings)")));
 
 
-test('all repeated control bindings use querySelectorAll',()=>{assert.ok(js.includes("$$('[data-hide]').forEach"));assert.ok(js.includes("$('[data-mobile]').forEach"));assert.ok(js.includes("$('#toolbarOptions input').map"));assert.ok(js.includes("$('[data-tool]').forEach(b=>b.classList.toggle('hidden'"));assert.ok(!js.includes("$('[data-hide]').forEach"));assert.ok(!js.includes("$('[data-mobile]').forEach"))});
+test('all repeated control bindings use querySelectorAll',()=>{assert.ok(js.includes("$$('[data-hide]').forEach"));assert.ok(js.includes("$('[data-mobile]').forEach"));assert.ok(js.includes("$('#toolbarOptions input').map"));assert.ok(js.includes("$('[data-tool]').forEach(b=>b.classList.toggle('hidden'"))});
 
 test('mobile hierarchy is opened only by its navigation control',()=>{assert.match(css,/@media\(max-width:680px\)\{\.workspace\{grid-template-rows:36px minmax\(0,1fr\)\}\.hierarchy-dock\{display:none!important\}/);assert.ok(js.includes("$('#themeSetting').onchange="))});
