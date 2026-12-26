@@ -51,3 +51,5 @@ body.theme-light{background:#fff;color:#111}
 .theme-light .modal{background:#0007}
 .theme-light #toast{background:#111;color:#fff}
 @media(max-width:680px){.hierarchy-dock.mobile-open{position:absolute;left:0;right:0;bottom:35px;height:46%;z-index:14;box-shadow:0 -8px 28px #0007}.theme-light .hierarchy-dock.mobile-open{box-shadow:0 -8px 28px #0002}.mobile-nav{background:#080808}.theme-light .mobile-nav{background:#fff}}
+
+@media(max-width:680px){.workspace{grid-template-rows:36px minmax(0,1fr)}.hierarchy-dock{display:none!important}.hierarchy-dock.mobile-open{display:flex!important;position:absolute;left:0;right:0;bottom:35px;height:46%;z-index:14}}
