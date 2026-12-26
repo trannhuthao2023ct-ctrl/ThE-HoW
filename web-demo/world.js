@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
 
 export const BLOCK_SIZE = 0.5;
-export const MICRO_VOXEL_SIZE = 0.25;
-export const MICRO_VOXELS_PER_BLOCK = 8;
+export const MICRO_VOXEL_SIZE = 0.05;
+export const MICRO_VOXELS_PER_BLOCK = 10;
 export const CHUNK_SIZE = 16;
 
 const FACE_DEFS = [
