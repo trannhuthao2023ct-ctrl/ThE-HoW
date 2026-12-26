@@ -23,3 +23,4 @@ test('sculpt topology and subdivision release temporary geometry',()=>{assert.ok
 
 
 test('setTool iterates all tool buttons safely',()=>{const body=js.slice(js.indexOf('function setTool('),js.indexOf('function readout('));assert.ok(body.includes("$$('[data-tool]').forEach"));assert.ok(!body.includes("setAttribute('aria-expanded','false');$('[data-tool]')"))});
+test('all tool buttons are wired and no invalid triple selector remains',()=>{assert.ok(js.includes("$$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool))"));assert.doesNotMatch(js,/\$\$\$\(/)});
